@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Community Safety Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f6f8;
+}
+
+header {
+    background: #d32f2f;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    padding: 15px;
+    max-width: 800px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+input, textarea, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #1976d2;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0d47a1;
+}
+
+.sos-btn {
+    background: #c62828;
+    font-size: 18px;
+    padding: 15px;
+}
+
+.sos-btn:hover {
+    background: #8e0000;
+}
+
+.post {
+    border-left: 5px solid #1976d2;
+    padding-left: 10px;
+}
+
+.emergency {
+    border-left-color: #d32f2f;
+}
+
+.location {
+    font-size: 12px;
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🚨 Community Safety Portal</h2>
+    <p>Report problems • Stay safe • Help others</p>
+</header>
+
+<div class="container">
+
+    <!-- SOS -->
+    <div class="card">
+        <button class="sos-btn" onclick="sendSOS()">🚨 SEND SOS</button>
+        <p id="sosStatus"></p>
+    </div>
+
+    <!-- Post Form -->
+    <div class="card">
+        <h3>Post a Safety Issue</h3>
+
+        <select id="category">
+            <option value="Emergency">Emergency</option>
+            <option value="Street Light Not Working">Street Light Not Working</option>
+            <option value="Unsafe Road / Area">Unsafe Road / Area</option>
+        </select>
+
+        <textarea id="description" placeholder="Describe the problem..."></textarea>
+
+        <button onclick="addPost()">Post</button>
+    </div>
+
+    <!-- Posts -->
+    <div id="posts"></div>
+
+</div>
+
+<script>
+let posts = [];
+
+function addPost() {
+    const category = document.getElementById("category").value;
+    const description = document.getElementById("description").value;
+
+    if (!description) {
+        alert("Please enter a description");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(position => {
+        const post = {
+            category,
+            description,
+            lat: position.coords.latitude.toFixed(4),
+            lon: position.coords.longitude.toFixed(4)
+        };
+
+        posts.unshift(post);
+        document.getElementById("description").value = "";
+        renderPosts();
+    }, () => {
+        alert("Location access required!");
+    });
+}
+
+function renderPosts() {
+    const postsDiv = document.getElementById("posts");
+    postsDiv.innerHTML = "";
+
+    posts.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "card post " + (p.category === "Emergency" ? "emergency" : "");
+
+        div.innerHTML = `
+            <h4>${p.category}</h4>
+            <p>${p.description}</p>
+            <p class="location">📍 Location: ${p.lat}, ${p.lon}</p>
+        `;
+
+        postsDiv.appendChild(div);
+    });
+}
+
+function sendSOS() {
+    const status = document.getElementById("sosStatus");
+    status.innerText = "Getting location...";
+
+    navigator.geolocation.getCurrentPosition(position => {
+        const lat = position.coords.latitude.toFixed(4);
+        const lon = position.coords.longitude.toFixed(4);
+
+        status.innerHTML = `
+            🚨 SOS Sent!<br>
+            📍 Location: ${lat}, ${lon}<br><br>
+            <a href="tel:112">
+                <button class="sos-btn">📞 Call Emergency</button>
+            </a>
+        `;
+    }, () => {
+        alert("Location access required for SOS!");
+    });
+}
+</script>
+
+</body>
